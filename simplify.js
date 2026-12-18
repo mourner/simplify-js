@@ -68,7 +68,7 @@ function simplifyRadialDist(points, sqTolerance) {
     return newPoints;
 }
 
-function simplifyDPStep(points, first, last, sqTolerance, simplified) {
+function findSplit(points, first, last, sqTolerance) {
     var maxSqDist = sqTolerance,
         index;
 
@@ -81,20 +81,27 @@ function simplifyDPStep(points, first, last, sqTolerance, simplified) {
         }
     }
 
-    if (maxSqDist > sqTolerance) {
-        if (index - first > 1) simplifyDPStep(points, first, index, sqTolerance, simplified);
-        simplified.push(points[index]);
-        if (last - index > 1) simplifyDPStep(points, index, last, sqTolerance, simplified);
-    }
+    return index;
 }
 
 // simplification using Ramer-Douglas-Peucker algorithm
 function simplifyDouglasPeucker(points, sqTolerance) {
-    var last = points.length - 1;
+    var first = 0,
+        stack = [points.length - 1],
+        simplified = [points[0]];
 
-    var simplified = [points[0]];
-    simplifyDPStep(points, 0, last, sqTolerance, simplified);
-    simplified.push(points[last]);
+    // Keep pending segment ends on the stack and visit the left half first.
+    while (stack.length) {
+        var last = stack[stack.length - 1],
+            index = findSplit(points, first, last, sqTolerance);
+
+        if (index !== undefined) {
+            stack.push(index);
+        } else {
+            simplified.push(points[last]);
+            first = stack.pop();
+        }
+    }
 
     return simplified;
 }
