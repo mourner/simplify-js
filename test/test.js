@@ -58,3 +58,15 @@ t('just return the points if it has no points', function(t){
     t.same(result, []);
     t.end();
 });
+
+t('keeps long zigzags in order without overflowing the call stack', function (t) {
+    var zigzag = [];
+    for (var i = 0; i < 12000; i++) zigzag.push({x: i, y: i % 2});
+
+    var result = simplify(zigzag, 0.5, true);
+    t.equal(result.length, zigzag.length);
+    t.ok(result.every(function (point, index) {
+        return point === zigzag[index];
+    }));
+    t.end();
+});
